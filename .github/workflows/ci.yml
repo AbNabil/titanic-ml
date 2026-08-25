@@ -1,0 +1,33 @@
+name: ML Pipeline CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  train-and-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run training
+        run: python src/train.py
+
+      - name: Check outputs
+        run: |
+          test -f models/model.joblib
+          test -f reports/metrics.json
+
+      - name: Check model accuracy
+        run: |
+          python -c "import json; metrics=json.load(open('reports/metrics.json')); assert metrics['accuracy'] >= 0.70"

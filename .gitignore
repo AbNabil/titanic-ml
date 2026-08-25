@@ -1,3 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
+mlflow.db
+mlruns/
+.pytest_cache/
+.DS_Store
