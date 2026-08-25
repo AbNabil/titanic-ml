@@ -34,12 +34,30 @@ python src/train.py
 
 Outputs metrics to the terminal and writes `models/model.joblib` + `reports/metrics.json`.
 
+## Run with Docker
+
+```bash
+docker build -t titanic-ml .
+docker run --rm -p 8000:8000 titanic-ml
+```
+
+Check the API:
+
+```bash
+curl http://localhost:8000/health
+curl -X POST http://localhost:8000/predict \
+	-H "Content-Type: application/json" \
+	-d '{"features": [1, 1, 30, 0, 0, 75]}'
+```
+
 ## Project structure
 
 ```
 titanic-ml/
 ├── data/            # raw dataset (Kaggle Titanic train.csv)
 ├── src/train.py     # training pipeline
+├── src/api.py       # FastAPI prediction service
+├── Dockerfile       # API container definition
 ├── models/          # saved model artifact
 ├── reports/         # metrics.json
 └── requirements.txt # pinned dependencies
