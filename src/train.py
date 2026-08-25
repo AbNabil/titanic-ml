@@ -15,7 +15,7 @@ FEATURES = ["Pclass", "Sex", "Age", "SibSp", "Parch", "Fare"]
 
 
 def main():
-    with mlflow.start_run() as run:
+    with mlflow.start_run():
         # 1. Load raw data
         df = pd.read_csv(ROOT / "data" / "train.csv")
         print(df.isna().sum())
@@ -61,12 +61,16 @@ def main():
         (ROOT / "models").mkdir(exist_ok=True)
         (ROOT / "reports").mkdir(exist_ok=True)
         joblib.dump(model, ROOT / "models" / "model.joblib")
-        with open(ROOT / "reports" / "metrics.json", "w") as f:
-            json.dump(metrics, f, indent=2)
+        metrics_path = ROOT / "reports" / "metrics.json"
+        metrics_json = json.dumps(metrics, indent=2)
+        metrics_path.write_text(metrics_json, encoding="utf-8")
         print("\nSaved models/model.joblib and reports/metrics.json")
 
         mlflow.log_metrics(metrics)
-        mlflow.log_artifact(str(ROOT / "models" / "model.joblib"), artifact_path="model")
+        mlflow.log_artifact(
+            str(ROOT / "models" / "model.joblib"), artifact_path="model"
+        )
+
 
 if __name__ == "__main__":
     main()
